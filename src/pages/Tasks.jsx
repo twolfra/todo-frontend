@@ -16,9 +16,7 @@ export default function Tasks() {
         setUsername(res.data.username);
         setRoles(res.data.roles || []);
       })
-      .catch(() => {
-        navigate("/"); // not logged in → back to start
-      });
+      .catch(() => navigate("/"));
 
     api.get("/tasks")
       .then(res => setTasks(res.data))
@@ -33,22 +31,43 @@ export default function Tasks() {
       setTasks([...tasks, res.data]);
       setNewTask("");
     } catch (err) {
-      console.error("Failed to add task:", err.response?.data || err.message);
-      alert("Error adding task: " + (err.response?.data?.message || err.message));
+      console.error("Failed to add task:", err);
     }
   };
+
+  const deleteTask = async (id) => {
+    try {
+      await api.delete(`/tasks/${id}`);
+      setTasks(tasks.filter(t => t.id !== id));
+    } catch (err) {
+      console.error("Failed to delete task:", err.response?.data || err.message);
+      alert("You are not allowed to delete this task.");
+    }
+  };
+
+
+  const toggleTask = async (id, currentDone) => {
+    try {
+      const res = await api.patch(`/tasks/${id}/done`, { done: !currentDone });
+      setTasks(tasks.map(t => (t.id === id ? res.data : t)));
+    } catch (err) {
+      console.error("Failed to update task:", err.response?.data || err.message);
+      alert("You are not allowed to update this task.");
+    }
+  };
+  
 
   const handleLogout = async () => {
     try {
       await api.post("/auth/logout");
     } finally {
-      navigate("/"); // back to start
+      navigate("/");
     }
   };
 
   return (
     <div className="p-8 max-w-xl mx-auto">
-      {/* Header with username + logout */}
+      {/* Header */}
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-2xl font-bold">My Tasks</h1>
         <div className="flex items-center gap-4">
@@ -87,21 +106,27 @@ export default function Tasks() {
             className="p-3 bg-white rounded shadow flex justify-between items-center"
           >
             <span>
-              <input type="checkbox" checked={task.done} readOnly className="mr-2" />
-              {task.title}
+            <input
+              type="checkbox"
+              checked={task.done}
+              onChange={() => toggleTask(task.id, task.done)}
+              className="mr-2"
+            />
             </span>
-            <span className="text-gray-500 text-sm">({task.owner})</span>
+            <div className="flex items-center gap-2">
+              <span className="text-gray-500 text-sm">({task.owner})</span>
+              {(roles.includes("ROLE_ADMIN") || task.owner === username) && (
+                <button
+                  onClick={() => deleteTask(task.id)}
+                  className="bg-red-500 text-white px-2 py-1 rounded hover:bg-red-600 text-sm"
+                >
+                  Delete
+                </button>
+              )}
+            </div>
           </li>
         ))}
       </ul>
-
-      {/* Example admin-only feature */}
-      {roles.includes("ROLE_ADMIN") && (
-        <div className="mt-6 p-4 bg-yellow-100 border rounded">
-          <p className="font-bold">Admin section</p>
-          <p className="text-sm">You can add admin-only controls here.</p>
-        </div>
-      )}
     </div>
   );
 }
