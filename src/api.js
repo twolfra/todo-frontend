@@ -1,6 +1,6 @@
 import axios from "axios";
 
 export const api = axios.create({
-  baseURL: "/",          // let Vite proxy handle it
-  withCredentials: true, // ensures cookies (JWT) are sent
+  baseURL: "/api", // ✅ all requests go through Nginx proxy
+  withCredentials: true, // ✅ send JWT cookie
 });

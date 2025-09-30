@@ -45,7 +45,6 @@ export default function Tasks() {
     }
   };
 
-
   const toggleTask = async (id, currentDone) => {
     try {
       const res = await api.patch(`/tasks/${id}/done`, { done: !currentDone });
@@ -55,7 +54,6 @@ export default function Tasks() {
       alert("You are not allowed to update this task.");
     }
   };
-  
 
   const handleLogout = async () => {
     try {
@@ -105,25 +103,27 @@ export default function Tasks() {
             key={task.id}
             className="p-3 bg-white rounded shadow flex justify-between items-center"
           >
-            <span>
-            <input
-              type="checkbox"
-              checked={task.done}
-              onChange={() => toggleTask(task.id, task.done)}
-              className="mr-2"
-            />
-            </span>
             <div className="flex items-center gap-2">
-              <span className="text-gray-500 text-sm">({task.owner})</span>
-              {(roles.includes("ROLE_ADMIN") || task.owner === username) && (
-                <button
-                  onClick={() => deleteTask(task.id)}
-                  className="bg-red-500 text-white px-2 py-1 rounded hover:bg-red-600 text-sm"
-                >
-                  Delete
-                </button>
-              )}
+              <input
+                type="checkbox"
+                checked={task.done}
+                onChange={() => toggleTask(task.id, task.done)}
+                className="mr-2"
+              />
+              <span className={task.done ? "line-through text-gray-400" : ""}>
+                {task.title}
+              </span>
+              <span className="text-gray-500 text-sm">({task.username})</span>
             </div>
+
+            {(roles.includes("ROLE_ADMIN") || task.username === username) && (
+              <button
+                onClick={() => deleteTask(task.id)}
+                className="bg-red-500 text-white px-2 py-1 rounded hover:bg-red-600 text-sm"
+              >
+                Delete
+              </button>
+            )}
           </li>
         ))}
       </ul>
