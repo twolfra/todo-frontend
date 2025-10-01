@@ -1,6 +1,6 @@
 import axios from "axios";
 
 export const api = axios.create({
-  baseURL: "/api", // ✅ all requests go through Nginx proxy
+  baseURL: "https://springboot-todoapp-1k00.onrender.com", // 
   withCredentials: true, // ✅ send JWT cookie
 });
