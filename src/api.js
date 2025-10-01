@@ -1,6 +1,6 @@
 import axios from "axios";
 
 export const api = axios.create({
-  baseURL: "https://springboot-todoapp-1k00.onrender.com", // 
+  baseURL: import.meta.env.VITE_API_URL, 
   withCredentials: true, // ✅ send JWT cookie
 });
